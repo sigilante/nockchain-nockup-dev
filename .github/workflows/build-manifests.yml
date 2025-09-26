@@ -12,6 +12,7 @@ env:
 jobs:
   build-binaries:
     name: Build ${{ matrix.target }}
+    needs: [release]
     strategy:
       fail-fast: false
       matrix:
