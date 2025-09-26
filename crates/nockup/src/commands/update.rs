@@ -429,12 +429,7 @@ async fn verify_gpg_signature(
 
         // Try to import the public key from keyserver
         let import_output = Command::new("gpg")
-            .args([
-                "--keyserver",
-                "keyserver.ubuntu.com",
-                "--recv-keys",
-                "A6FFD2DB7D4C9710",
-            ])
+            .args(["--keyserver", "keyserver.ubuntu.com", "--recv-keys", "A6FFD2DB7D4C9710"])
             .output()
             .await
             .context("Failed to import public key from keyserver")?;
@@ -466,12 +461,7 @@ async fn verify_gpg_signature(
             // Try alternative keyserver
             println!("{} Trying alternative keyserver...", "🔑".yellow());
             let alt_import = Command::new("gpg")
-                .args([
-                    "--keyserver",
-                    "keys.openpgp.org",
-                    "--recv-keys",
-                    "A6FFD2DB7D4C9710",
-                ])
+                .args(["--keyserver", "keys.openpgp.org", "--recv-keys", "A6FFD2DB7D4C9710"])
                 .output()
                 .await;
 
@@ -527,8 +517,7 @@ async fn verify_gpg_signature(
         if !retry_output.status.success() {
             let retry_stderr = String::from_utf8_lossy(&retry_output.stderr);
             return Err(anyhow::anyhow!(
-                "GPG signature verification failed after key import: {}",
-                retry_stderr
+                "GPG signature verification failed after key import: {}", retry_stderr
             ));
         }
 
@@ -537,14 +526,12 @@ async fn verify_gpg_signature(
             println!("{} GPG signature verified successfully", "✅".green());
         } else {
             return Err(anyhow::anyhow!(
-                "GPG signature verification failed: {}",
-                retry_stderr
+                "GPG signature verification failed: {}", retry_stderr
             ));
         }
     } else {
         return Err(anyhow::anyhow!(
-            "GPG signature verification failed: {}",
-            stderr
+            "GPG signature verification failed: {}", stderr
         ));
     }
 
@@ -590,7 +577,8 @@ async fn extract_binary_from_archive(
             std::fs::write(&temp_path, buffer).context("Failed to write extracted binary")?;
 
             // Atomic rename - works even for self-update
-            std::fs::rename(&temp_path, &target_path).context("Failed to move binary to final location")?;
+            std::fs::rename(&temp_path, &target_path)
+                .context("Failed to move binary to final location")?;
 
             // Make executable
             #[cfg(unix)]
@@ -614,8 +602,7 @@ async fn extract_binary_from_archive(
 
     if !found_binary {
         return Err(anyhow::anyhow!(
-            "Binary '{}' not found in archive",
-            binary_name
+            "Binary '{}' not found in archive", binary_name
         ));
     }
 
@@ -660,9 +647,7 @@ async fn verify_checksums(
     let computed_blake3 = blake3::hash(&bytes);
     if computed_blake3.to_string() != expected_blake3 {
         return Err(anyhow::anyhow!(
-            "Checksum verification failed: expected {}, got {}",
-            expected_blake3,
-            computed_blake3
+            "Checksum verification failed: expected {}, got {}", expected_blake3, computed_blake3
         ));
     }
 
@@ -678,9 +663,7 @@ async fn verify_checksums(
         let expected_hex = hex::encode(&expected_sha1);
         let computed_hex = hex::encode(computed_sha1.as_slice());
         return Err(anyhow::anyhow!(
-            "Checksum verification failed: expected {}, got {}",
-            expected_hex,
-            computed_hex
+            "Checksum verification failed: expected {}, got {}", expected_hex, computed_hex
         ));
     }
     Ok(())
