@@ -2,10 +2,10 @@ name: Build and Generate Manifests
 
 on:
   workflow_run:
-    workflows: ["Release Binaries"]  # Replace "CI" with your main workflow name
+    workflows: ["Release Binaries"]
     types:
       - completed
-    branches: [master, develop]
+    branches: [main, stable]
 
 env:
   CARGO_TERM_COLOR: always
@@ -13,6 +13,7 @@ env:
 jobs:
   build-binaries:
     name: Build ${{ matrix.target }}
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
     strategy:
       fail-fast: false
       matrix:
@@ -68,6 +69,33 @@ jobs:
         run: |
           cargo build --release --bin hoon --target ${{ matrix.target }}
           
+      - name: Package binaries
+        run: |
+          mkdir -p packages
+          
+          # Package each binary
+          for binary in nockup hoonc hoon; do
+            if [ -f "target/${{ matrix.target }}/release/$binary" ]; then
+              VERSION=$(cargo metadata --format-version 1 --no-deps | jq -r ".packages[] | select(.name == \"$binary\") | .version")
+              CHANNEL="stable"  # or determine from branch
+              
+              # Create archive name
+              ARCHIVE_NAME="${binary}-${CHANNEL}-${VERSION}-${{ matrix.target }}.tar.gz"
+              
+              # Create tar.gz with the binary
+              tar -czf "packages/${ARCHIVE_NAME}" -C "target/${{ matrix.target }}/release" "$binary"
+              
+              echo "Created packages/${ARCHIVE_NAME}"
+            fi
+          done
+          
+      - name: Upload binary packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: packages-${{ matrix.target }}
+          path: packages/*.tar.gz
+          retention-days: 7
+          
       - name: Create scripts directory
         run: mkdir -p scripts
         
@@ -80,6 +108,7 @@ jobs:
           BINARY=$1
           TARGET=$2
           CHANNEL=${3:-stable}
+          ARCHIVE_PATH=${4:-""}
           COMMIT_SHA=${GITHUB_SHA:-$(git rev-parse HEAD)}
           DATE=$(date +%Y-%m-%d)
           
@@ -92,16 +121,20 @@ jobs:
               exit 1
           fi
           
-          # Calculate hashes
-          BINARY_PATH="target/$TARGET/release/$BINARY"
+          # Calculate hashes from the packaged archive if provided, otherwise from binary
+          if [ -n "$ARCHIVE_PATH" ] && [ -f "$ARCHIVE_PATH" ]; then
+              HASH_FILE="$ARCHIVE_PATH"
+          else
+              HASH_FILE="target/$TARGET/release/$BINARY"
+          fi
           
-          if [ ! -f "$BINARY_PATH" ]; then
-              echo "Error: Binary not found at $BINARY_PATH" >&2
+          if [ ! -f "$HASH_FILE" ]; then
+              echo "Error: File not found at $HASH_FILE" >&2
               exit 1
           fi
           
-          BLAKE3_HASH=$(b3sum "$BINARY_PATH" | cut -d' ' -f1)
-          SHA1_HASH=$(sha1sum "$BINARY_PATH" 2>/dev/null || shasum -a 1 "$BINARY_PATH" | cut -d' ' -f1)
+          BLAKE3_HASH=$(b3sum "$HASH_FILE" | cut -d' ' -f1)
+          SHA1_HASH=$(sha1sum "$HASH_FILE" 2>/dev/null | cut -d' ' -f1 || shasum -a 1 "$HASH_FILE" | cut -d' ' -f1)
           
           # Generate URL
           URL="https://github.com/sigilante/nockchain/releases/download/$CHANNEL-build-$COMMIT_SHA/$BINARY-$CHANNEL-$VERSION-$TARGET.tar.gz"
@@ -129,7 +162,12 @@ jobs:
         run: |
           for binary in nockup hoonc hoon; do
             if cargo metadata --format-version 1 --no-deps | jq -e ".packages[] | select(.name == \"$binary\")" > /dev/null; then
-              ./scripts/generate-manifest.sh "$binary" ${{ matrix.target }} > "${binary}-${{ matrix.target }}-manifest.toml"
+              # Generate manifest using the actual packaged tar.gz file
+              VERSION=$(cargo metadata --format-version 1 --no-deps | jq -r ".packages[] | select(.name == \"$binary\") | .version")
+              CHANNEL="stable"  # or determine from branch
+              ARCHIVE_NAME="${binary}-${CHANNEL}-${VERSION}-${{ matrix.target }}.tar.gz"
+              
+              ./scripts/generate-manifest.sh "$binary" ${{ matrix.target }} "$CHANNEL" "packages/${ARCHIVE_NAME}" > "${binary}-${{ matrix.target }}-manifest.toml"
               echo "Generated manifest for $binary"
               echo "--- Content of ${binary}-${{ matrix.target }}-manifest.toml ---"
               cat "${binary}-${{ matrix.target }}-manifest.toml"
@@ -163,6 +201,13 @@ jobs:
         with:
           path: manifests/
           pattern: manifests-*
+          merge-multiple: true
+          
+      - name: Download all package artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: packages/
+          pattern: packages-*
           merge-multiple: true
           
       - name: List downloaded manifests
@@ -273,6 +318,7 @@ jobs:
           name: Stable Build ${{ github.sha }}
           files: |
             stable-manifest.toml
+            packages/*.tar.gz
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
