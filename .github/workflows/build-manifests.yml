@@ -1,10 +1,11 @@
 name: Build and Generate Manifests
 
 on:
-  push:
-    branches: [main, stable]
-  pull_request:
-    branches: [main, stable]
+  workflow_run:
+    workflows: ["Release Binaries"]  # Replace "CI" with your main workflow name
+    types:
+      - completed
+    branches: [master, develop]
 
 env:
   CARGO_TERM_COLOR: always
@@ -12,7 +13,6 @@ env:
 jobs:
   build-binaries:
     name: Build ${{ matrix.target }}
-    needs: [release]
     strategy:
       fail-fast: false
       matrix:
