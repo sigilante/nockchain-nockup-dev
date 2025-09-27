@@ -419,59 +419,38 @@ async fn clone_toolchain_files(toolchain_dir: &PathBuf) -> Result<()> {
 
     // Download stable and nightly manifests
     let channels = ["stable", "nightly"];
-    let mut success_count = 0;
+    let mut errors = Vec::new();
 
     for channel in &channels {
-        match get_latest_manifest(channel, toolchain_dir).await {
-            Ok(_) => success_count += 1,
-            Err(e) => {
-                println!(
-                    "{} Failed to download {} manifest: {}",
-                    "⚠️".yellow(),
-                    channel,
-                    e
-                );
-
-                // Create minimal fallback for stable channel only
-                if *channel == "stable" {
-                    let fallback_path = toolchain_dir.join("channel-nockup-stable.toml");
-                    let fallback_content = format!(
-                        r#"# Fallback stable channel configuration
-manifest-version = "1"
-date = "{}"
-
-[pkg.nockup]
-version = "0.3.0"
-components = ["core"]
-
-[profiles.default]
-components = ["core"]
-"#,
-                        chrono::Utc::now().format("%Y-%m-%d")
-                    );
-
-                    tokio_fs::write(&fallback_path, fallback_content)
-                        .await
-                        .context("Failed to write fallback config")?;
-
-                    println!("{} Created fallback stable manifest", "📝".blue());
-                    success_count += 1;
-                }
-            }
+        if let Err(e) = get_latest_manifest(channel, toolchain_dir).await {
+            println!(
+                "{} Failed to download {} manifest: {}",
+                "⚠️".yellow(),
+                channel,
+                e
+            );
+            errors.push(format!("{}: {}", channel, e));
         }
     }
 
-    if success_count > 0 {
-        println!(
-            "{} Toolchain files setup complete ({}/{} channels)",
-            "✅".green(),
-            success_count,
-            channels.len()
-        );
-    } else {
-        return Err(anyhow::anyhow!("Failed to download any toolchain files"));
+    // Fail if we couldn't get any manifests
+    if errors.len() == channels.len() {
+        return Err(anyhow::anyhow!(
+            "Failed to download any toolchain manifests: {}",
+            errors.join(", ")
+        ));
     }
 
+    // Warn if we only got some manifests
+    if !errors.is_empty() {
+        println!(
+            "{} Some manifests failed to download: {}",
+            "⚠️".yellow(),
+            errors.join(", ")
+        );
+    }
+
+    println!("{} Toolchain files setup complete", "✅".green());
     Ok(())
 }
 
