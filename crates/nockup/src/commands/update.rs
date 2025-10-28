@@ -245,18 +245,15 @@ async fn clone_toolchain_files(toolchain_dir: &PathBuf) -> Result<()> {
     }
     fs::create_dir_all(toolchain_dir)?;
 
-    println!(
-        "{} Fetching latest channel manifests from GitHub releases...",
-        "⬇️".green()
-    );
+    println!("{} Fetching latest channel manifests from GitHub releases...", "⬇️".green());
 
     // Async function to get latest manifest for a channel
     async fn get_latest_manifest(channel: &str, toolchain_dir: &PathBuf) -> Result<()> {
         let manifest_file = format!("{}-manifest.toml", channel);
         let output_file = toolchain_dir.join(format!("channel-nockup-{}.toml", channel));
-
+        
         println!("{} Fetching latest {} manifest...", "🔍".yellow(), channel);
-
+        
         // Get latest release for this channel
         let api_url = "https://api.github.com/repos/sigilante/nockchain/releases";
         let client = reqwest::Client::new();
@@ -274,14 +271,11 @@ async fn clone_toolchain_files(toolchain_dir: &PathBuf) -> Result<()> {
             ));
         }
 
-        let releases: serde_json::Value = response
-            .json()
-            .await
+        let releases: serde_json::Value = response.json().await
             .context("Failed to parse releases JSON")?;
 
         // Find latest release for this channel
-        let latest_tag = releases
-            .as_array()
+        let latest_tag = releases.as_array()
             .ok_or_else(|| anyhow::anyhow!("Invalid releases response"))?
             .iter()
             .filter_map(|release| {
@@ -301,7 +295,7 @@ async fn clone_toolchain_files(toolchain_dir: &PathBuf) -> Result<()> {
         );
 
         println!("{} Downloading from: {}", "⬇️".blue(), manifest_url);
-
+        
         // Download the manifest
         let response = client
             .get(&manifest_url)
@@ -317,21 +311,14 @@ async fn clone_toolchain_files(toolchain_dir: &PathBuf) -> Result<()> {
             ));
         }
 
-        let content = response
-            .text()
-            .await
+        let content = response.text().await
             .context("Failed to read manifest content")?;
 
-        tokio_fs::write(&output_file, content)
-            .await
+        tokio_fs::write(&output_file, content).await
             .context("Failed to write manifest file")?;
 
-        println!(
-            "{} Downloaded: channel-nockup-{}.toml",
-            "✅".green(),
-            channel
-        );
-
+        println!("{} Downloaded: channel-nockup-{}.toml", "✅".green(), channel);
+        
         Ok(())
     }
 
@@ -341,12 +328,7 @@ async fn clone_toolchain_files(toolchain_dir: &PathBuf) -> Result<()> {
 
     for channel in &channels {
         if let Err(e) = get_latest_manifest(channel, toolchain_dir).await {
-            println!(
-                "{} Failed to download {} manifest: {}",
-                "⚠️".yellow(),
-                channel,
-                e
-            );
+            println!("{} Failed to download {} manifest: {}", "⚠️".yellow(), channel, e);
             errors.push(format!("{}: {}", channel, e));
         }
     }
@@ -361,11 +343,7 @@ async fn clone_toolchain_files(toolchain_dir: &PathBuf) -> Result<()> {
 
     // Warn if we only got some manifests
     if !errors.is_empty() {
-        println!(
-            "{} Some manifests failed to download: {}",
-            "⚠️".yellow(),
-            errors.join(", ")
-        );
+        println!("{} Some manifests failed to download: {}", "⚠️".yellow(), errors.join(", "));
     }
 
     println!("{} Toolchain files setup complete", "✅".green());
@@ -509,7 +487,12 @@ async fn verify_gpg_signature(
 
         // Try to import the public key from keyserver
         let import_output = Command::new("gpg")
-            .args(["--keyserver", "keyserver.ubuntu.com", "--recv-keys", "A6FFD2DB7D4C9710"])
+            .args([
+                "--keyserver",
+                "keyserver.ubuntu.com",
+                "--recv-keys",
+                "A6FFD2DB7D4C9710",
+            ])
             .output()
             .await
             .context("Failed to import public key from keyserver")?;
@@ -541,7 +524,12 @@ async fn verify_gpg_signature(
             // Try alternative keyserver
             println!("{} Trying alternative keyserver...", "🔑".yellow());
             let alt_import = Command::new("gpg")
-                .args(["--keyserver", "keys.openpgp.org", "--recv-keys", "A6FFD2DB7D4C9710"])
+                .args([
+                    "--keyserver",
+                    "keys.openpgp.org",
+                    "--recv-keys",
+                    "A6FFD2DB7D4C9710",
+                ])
                 .output()
                 .await;
 
@@ -597,7 +585,8 @@ async fn verify_gpg_signature(
         if !retry_output.status.success() {
             let retry_stderr = String::from_utf8_lossy(&retry_output.stderr);
             return Err(anyhow::anyhow!(
-                "GPG signature verification failed after key import: {}", retry_stderr
+                "GPG signature verification failed after key import: {}",
+                retry_stderr
             ));
         }
 
@@ -606,12 +595,14 @@ async fn verify_gpg_signature(
             println!("{} GPG signature verified successfully", "✅".green());
         } else {
             return Err(anyhow::anyhow!(
-                "GPG signature verification failed: {}", retry_stderr
+                "GPG signature verification failed: {}",
+                retry_stderr
             ));
         }
     } else {
         return Err(anyhow::anyhow!(
-            "GPG signature verification failed: {}", stderr
+            "GPG signature verification failed: {}",
+            stderr
         ));
     }
 
@@ -682,7 +673,8 @@ async fn extract_binary_from_archive(
 
     if !found_binary {
         return Err(anyhow::anyhow!(
-            "Binary '{}' not found in archive", binary_name
+            "Binary '{}' not found in archive",
+            binary_name
         ));
     }
 
@@ -727,7 +719,9 @@ async fn verify_checksums(
     let computed_blake3 = blake3::hash(&bytes);
     if computed_blake3.to_string() != expected_blake3 {
         return Err(anyhow::anyhow!(
-            "Checksum verification failed: expected {}, got {}", expected_blake3, computed_blake3
+            "Checksum verification failed: expected {}, got {}",
+            expected_blake3,
+            computed_blake3
         ));
     }
 
@@ -743,7 +737,9 @@ async fn verify_checksums(
         let expected_hex = hex::encode(&expected_sha1);
         let computed_hex = hex::encode(computed_sha1.as_slice());
         return Err(anyhow::anyhow!(
-            "Checksum verification failed: expected {}, got {}", expected_hex, computed_hex
+            "Checksum verification failed: expected {}, got {}",
+            expected_hex,
+            computed_hex
         ));
     }
     Ok(())
