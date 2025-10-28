@@ -235,3 +235,6 @@ debug = 1
 opt-level = 3
 codegen-units = 1
 debug = 1
+
+[patch.crates-io]
+home = "=0.5.9"
