@@ -52,7 +52,7 @@ jobs:
           echo "Latest nockchain commit: $LATEST_COMMIT"
 
       - name: Make generate script executable
-        run: chmod +x ./scripts/generate-manifest.sh
+        run: chmod +x ./crates/nockup/scripts/generate-manifest.sh
 
       - name: Generate manifests for all binaries and platforms
         run: |
@@ -72,7 +72,7 @@ jobs:
           for binary in "${BINARIES[@]}"; do
             for platform in "${PLATFORMS[@]}"; do
               echo "Generating manifest for $binary on $platform with commit $NOCKCHAIN_COMMIT"
-              if bash ./scripts/generate-manifest.sh "$binary" "$platform" "$CHANNEL"; then
+              if bash ./crates/nockup/scripts/generate-manifest.sh "$binary" "$platform" "$CHANNEL"; then
                 SUCCESS=$((SUCCESS + 1))
                 echo "✓ Successfully generated manifest for $binary-$platform"
               else
