@@ -6,7 +6,7 @@ on:
       - master
     paths:
       - 'crates/nockup/scripts/**'
-      - '.github/workflows/deploy.yml'
+      - '.github/workflows/release.yml'
       - 'crates/nockup/toolchains/**'
   workflow_dispatch:
   schedule:
