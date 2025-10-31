@@ -5,9 +5,9 @@ on:
     branches:
       - master
     paths:
-      - 'scripts/**'
+      - 'crates/nockup/scripts/**'
       - '.github/workflows/deploy.yml'
-      - 'toolchains/**'
+      - 'crates/nockup/toolchains/**'
   workflow_dispatch:
   schedule:
     - cron: '0 06 * * *' # daily at 06:00 UTC
