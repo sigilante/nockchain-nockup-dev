@@ -1,14 +1,16 @@
 name: Sync Nockup toolchains
 
 on:
-  push:
+  # Run after successful releases are created
+  workflow_run:
+    workflows: ["Build and Release"]  # Name of your binary build workflow
+    types:
+      - completed
     branches:
       - master
-    paths:
-      - 'crates/nockup/scripts/**'
-      - '.github/workflows/release.yml'
-      - 'crates/nockup/toolchains/**'
+  # Manual trigger for testing
   workflow_dispatch:
+  # Daily sync as backup
   schedule:
     - cron: '0 06 * * *' # daily at 06:00 UTC
 
@@ -18,10 +20,13 @@ permissions:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    # Only run if the triggering workflow succeeded (or if manual/scheduled)
+    if: ${{ github.event.workflow_run.conclusion == 'success' || github.event_name != 'workflow_run' }}
+    
     env:
       NOCKCHAIN_OWNER: sigilante
       NOCKCHAIN_REPO: nockchain
-      MANIFEST_DIR: toolchains
+      MANIFEST_DIR: crates/nockup/toolchains
       GIT_USER_NAME: github-actions[bot]
       GIT_USER_EMAIL: github-actions[bot]@users.noreply.github.com
 
@@ -36,20 +41,40 @@ jobs:
           cargo install b3sum
           echo "$HOME/.cargo/bin" >> $GITHUB_PATH
 
-      - name: Get latest nockchain commit and release info
-        id: nockchain_info
+      - name: Get commit info
+        id: commit_info
         run: |
-          # Get latest commit
-          LATEST_COMMIT=$(git ls-remote https://github.com/${{ env.NOCKCHAIN_OWNER }}/${{ env.NOCKCHAIN_REPO }}.git HEAD | cut -f1)
-          LATEST_SHORT=$(echo $LATEST_COMMIT | cut -c1-7)
+          # If triggered by workflow_run, use that commit
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            COMMIT="${{ github.event.workflow_run.head_sha }}"
+          else
+            # Otherwise use current HEAD
+            COMMIT="${{ github.sha }}"
+          fi
           
-          # Get latest release tag (if any)
-          LATEST_TAG=$(git ls-remote --tags https://github.com/${{ env.NOCKCHAIN_OWNER }}/${{ env.NOCKCHAIN_REPO }}.git | tail -1 | cut -d/ -f3 || echo "")
+          SHORT=$(echo $COMMIT | cut -c1-7)
           
-          echo "commit=$LATEST_COMMIT" >> $GITHUB_OUTPUT
-          echo "short=$LATEST_SHORT" >> $GITHUB_OUTPUT
-          echo "tag=$LATEST_TAG" >> $GITHUB_OUTPUT
-          echo "Latest nockchain commit: $LATEST_COMMIT"
+          echo "commit=$COMMIT" >> $GITHUB_OUTPUT
+          echo "short=$SHORT" >> $GITHUB_OUTPUT
+          echo "Using commit: $COMMIT ($SHORT)"
+
+      - name: Verify release exists
+        run: |
+          RELEASE_TAG="stable-build-${{ steps.commit_info.outputs.commit }}"
+          echo "Checking for release: $RELEASE_TAG"
+          
+          # Check if release exists
+          RELEASE_URL="https://api.github.com/repos/${{ env.NOCKCHAIN_OWNER }}/${{ env.NOCKCHAIN_REPO }}/releases/tags/${RELEASE_TAG}"
+          RELEASE_JSON=$(curl -s "$RELEASE_URL")
+          
+          if echo "$RELEASE_JSON" | grep -q '"message".*"Not Found"'; then
+            echo "❌ Release $RELEASE_TAG not found"
+            echo "The build workflow may not have completed yet or failed."
+            echo "Check: https://github.com/${{ env.NOCKCHAIN_OWNER }}/${{ env.NOCKCHAIN_REPO }}/releases"
+            exit 1
+          fi
+          
+          echo "✓ Release $RELEASE_TAG exists"
 
       - name: Make generate script executable
         run: chmod +x ./crates/nockup/scripts/generate-manifest.sh
@@ -57,8 +82,8 @@ jobs:
       - name: Generate manifests for all binaries and platforms
         run: |
           # Export the commit hash for the script to use
-          export NOCKCHAIN_COMMIT="${{ steps.nockchain_info.outputs.commit }}"
-          export NOCKCHAIN_SHORT="${{ steps.nockchain_info.outputs.short }}"
+          export NOCKCHAIN_COMMIT="${{ steps.commit_info.outputs.commit }}"
+          export NOCKCHAIN_SHORT="${{ steps.commit_info.outputs.short }}"
           
           # Define binaries and platforms
           BINARIES=("hoon" "hoonc" "nockup")
@@ -76,7 +101,7 @@ jobs:
                 SUCCESS=$((SUCCESS + 1))
                 echo "✓ Successfully generated manifest for $binary-$platform"
               else
-                echo "⚠ Failed to generate manifest for $binary-$platform (release may not exist yet)"
+                echo "⚠ Failed to generate manifest for $binary-$platform (artifact may not exist)"
               fi
             done
           done
@@ -95,7 +120,7 @@ jobs:
           git config user.email "${GIT_USER_EMAIL}"
           if [ -n "$(git status --porcelain)" ]; then
             git add "${MANIFEST_DIR}"
-            COMMIT_MSG="chore(manifests): sync Nockup binaries from ${NOCKCHAIN_OWNER}/${NOCKCHAIN_REPO} @ ${{ steps.nockchain_info.outputs.short }}"
+            COMMIT_MSG="chore(nockup): update toolchain manifests for ${{ steps.commit_info.outputs.short }}"
             git commit -m "$COMMIT_MSG"
             git push origin HEAD
             echo "✓ Pushed updated manifests"
@@ -109,15 +134,15 @@ jobs:
         if: always()
         with:
           name: manifests-x86_64-unknown-linux-gnu
-          path: toolchains/*-x86_64-unknown-linux-gnu-*.toml
+          path: crates/nockup/toolchains/*-x86_64-unknown-linux-gnu-*.toml
           retention-days: 7
           if-no-files-found: warn
 
-      - name: Upload macOS manifests
+      - name: Upload macOS manifests (Apple Silicon)
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: manifests-x86_64-apple-darwin
-          path: toolchains/*-x86_64-apple-darwin-*.toml
+          name: manifests-aarch64-apple-darwin
+          path: crates/nockup/toolchains/*-aarch64-apple-darwin-*.toml
           retention-days: 7
           if-no-files-found: warn
