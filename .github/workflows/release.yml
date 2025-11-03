@@ -57,6 +57,22 @@ jobs:
           ls -la crates/nockup/Cargo.toml 2>/dev/null || echo "crates/nockup/Cargo.toml not found"
           ls -la Cargo.toml 2>/dev/null || echo "Root Cargo.toml not found"
 
+      - name: Debug - Show Cargo.toml content
+        run: |
+          echo "=== crates/hoon/Cargo.toml ==="
+          cat crates/hoon/Cargo.toml
+          echo ""
+          echo "=== crates/hoonc/Cargo.toml ==="
+          cat crates/hoonc/Cargo.toml
+          echo ""
+          echo "=== crates/nockup/Cargo.toml ==="
+          head -20 crates/nockup/Cargo.toml
+          echo ""
+          echo "=== Testing grep pattern ==="
+          echo "hoon version:"
+          grep '^version[[:space:]]*=' crates/hoon/Cargo.toml || echo "No match with ^version"
+          grep 'version[[:space:]]*=' crates/hoon/Cargo.toml || echo "No match at all"
+
       - name: Extract Cargo versions
         id: cargo-versions
         run: |
