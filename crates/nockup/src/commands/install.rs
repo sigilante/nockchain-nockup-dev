@@ -281,7 +281,7 @@ async fn update_templates(templates_dir: &PathBuf) -> Result<()> {
     clone_templates(templates_dir).await
 }
 async fn download_toolchain_files(cache_dir: &PathBuf) -> Result<()> {
-    let toolchain_dir = cache_dir.join("toolchain");
+    let toolchain_dir = cache_dir.join("toolchains");
 
     // Check if toolchain directory already has content
     if has_existing_toolchain_files(&toolchain_dir).await? {
@@ -489,7 +489,7 @@ async fn download_binaries(config: &toml::Value) -> Result<()> {
     let cache_dir = get_cache_dir()?;
     let channel = format!("channel-nockup-{}", channel);
     let manifest_path = cache_dir
-        .join("toolchain")
+        .join("toolchains")
         .join(format!("{}.toml", channel));
     let manifest = std::fs::read_to_string(&manifest_path).context(format!(
         "Failed to read channel manifest for '{}.toml' at path {}",
