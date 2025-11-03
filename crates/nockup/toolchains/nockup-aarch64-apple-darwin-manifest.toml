@@ -1,5 +1,5 @@
 manifest-version = "1"
-date = "2025-11-01"
+date = "2025-11-03"
 
 [pkg.nockup]
 version = "0.3.0"
@@ -7,6 +7,6 @@ components = ["core"]
 
 [pkg.nockup.target.aarch64-apple-darwin]
 available = true
-url = "https://github.com/sigilante/nockchain/releases/download/stable-build-e2d5a23fa5f1757c2f105e41b3186d3a61be010e/nockup-stable-0.3.0-aarch64-apple-darwin.tar.gz"
-hash_blake3 = "e0ee3eb953f99792d5e7db1793b6cd401d175f51f7dee3cec873f2975b6007da"
-hash_sha1 = "dfb3d9252456f2e65de0079b42acb40a52cd5624"
+url = "https://github.com/sigilante/nockchain/releases/download/stable-build-7914b487d2ed4614d69738adf66ff54652d632ba/nockup-stable-0.3.0-aarch64-apple-darwin.tar.gz"
+hash_blake3 = "d7ee79eb411fad6f72f12567f25d05c79f23659d4953f950a415c8a7d95a1e03"
+hash_sha1 = "807271ddfba042e8aca25827b3b1e7615dc73263"

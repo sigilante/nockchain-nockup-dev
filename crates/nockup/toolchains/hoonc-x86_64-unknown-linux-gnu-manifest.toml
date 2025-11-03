@@ -1,5 +1,5 @@
 manifest-version = "1"
-date = "2025-11-01"
+date = "2025-11-03"
 
 [pkg.hoonc]
 version = "0.2.0"
@@ -7,6 +7,6 @@ components = ["core"]
 
 [pkg.hoonc.target.x86_64-unknown-linux-gnu]
 available = true
-url = "https://github.com/sigilante/nockchain/releases/download/stable-build-e2d5a23fa5f1757c2f105e41b3186d3a61be010e/hoonc-stable-0.2.0-x86_64-unknown-linux-gnu.tar.gz"
-hash_blake3 = "dc4e372f8ee18dfe647640e175dc5aafd1335ad1c862a1a192b3eb4f574cdbaa"
-hash_sha1 = "89d43195889ac03309b6d44a4e189c3d0534b5c7"
+url = "https://github.com/sigilante/nockchain/releases/download/stable-build-7914b487d2ed4614d69738adf66ff54652d632ba/hoonc-stable-0.2.0-x86_64-unknown-linux-gnu.tar.gz"
+hash_blake3 = "bd764573b5574ea88dfea3ad0f6a4b3b614fc7e426e7caa785b1bcf259ae2541"
+hash_sha1 = "9b7db2f4c3555bbba5d722bf3e26dd03f39722d9"
