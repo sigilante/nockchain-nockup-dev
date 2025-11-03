@@ -7,6 +7,6 @@ components = ["core"]
 
 [pkg.hoonc.target.x86_64-unknown-linux-gnu]
 available = true
-url = "https://github.com/sigilante/nockchain/releases/download/stable-build-9e71fb71211fefe0f2dd5173d2ee83d6cbe73d85/hoonc-stable-0.2.0-x86_64-unknown-linux-gnu.tar.gz"
-hash_blake3 = "f680ef9090f33bb8ba4e4ff378e91aa2a430aa0d315ce0c14e98459e114e6967"
-hash_sha1 = "7d58e673ac3eec70ab129fcb7e1accc0776b7e99"
+url = "https://github.com/sigilante/nockchain/releases/download/stable-build-29c0cc63a9e32daeaa3a6c9a6cba8d2edcf0fce7/hoonc-stable-0.2.0-x86_64-unknown-linux-gnu.tar.gz"
+hash_blake3 = "634bf26c226266fb1cfcabe057c368e0d61c0a5ff701e2068d243177bb65a76b"
+hash_sha1 = "474eb64e9a43a02b2b798942368fd53d88f28f94"
