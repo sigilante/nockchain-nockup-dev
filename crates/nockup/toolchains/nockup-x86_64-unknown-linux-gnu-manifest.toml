@@ -1,12 +1,12 @@
 manifest-version = "1"
-date = "2025-11-01"
+date = "2025-11-03"
 
 [pkg.nockup]
-version = "0.3.0"
+version = "latest"
 components = ["core"]
 
 [pkg.nockup.target.x86_64-unknown-linux-gnu]
 available = true
-url = "https://github.com/sigilante/nockchain/releases/download/stable-build-a3d1508fdb4ca151bd3d4c3809b1d20725620e25/nockup-stable-0.3.0-x86_64-unknown-linux-gnu.tar.gz"
-hash_blake3 = "445517ca2d33568347afd2fcd2e3ff9256484916790b448dd7355459ac0e15ff"
-hash_sha1 = "1b02c58fe7bd21f72b875b5714b7cccef3c54a0a"
+url = "https://github.com/sigilante/nockchain/releases/download/stable-build-c3b6e2ec4cf4302013f6e655d1487790b46c15a7/nockup-stable-latest-x86_64-unknown-linux-gnu.tar.gz"
+hash_blake3 = "37342bcde898db4ce795464d2d5a41ba289ff0ec01b559e6a3a29dbeec287682"
+hash_sha1 = "c2315760be60d09cbb44691a610030cea0c9a073"
