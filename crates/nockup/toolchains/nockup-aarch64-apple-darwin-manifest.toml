@@ -7,6 +7,6 @@ components = ["core"]
 
 [pkg.nockup.target.aarch64-apple-darwin]
 available = true
-url = "https://github.com/sigilante/nockchain/releases/download/stable-build-76dfcb1bc85022b9f03d89769d87b1b6ace9a27d/nockup-stable-latest-aarch64-apple-darwin.tar.gz"
-hash_blake3 = "d1dc6b332e731b2182a88156e8ddc1bbb12d5497ae2de119a46cc5c381ebac41"
-hash_sha1 = "38eac2b3d001d15f04adf91dd79a146a63957356"
+url = "https://github.com/sigilante/nockchain/releases/download/stable-build-c929018b21c4de9effb52d7be1a8cf53ece015bb/nockup-stable-latest-aarch64-apple-darwin.tar.gz"
+hash_blake3 = "fd0af03c004db49a8593eee48ef7739a7b6b6e76e612164e58ae321d163cfb0e"
+hash_sha1 = "52b0d7b395d977908c6c523ff2e56d6be2c42e4f"
