@@ -1,6 +1,6 @@
 [package]
 name = "hoon"
-version = "0.1.0"
+version.workspace = true
 edition.workspace = true
 
 [dependencies]
@@ -13,7 +13,3 @@ clap.workspace = true
 tempfile.workspace = true
 tokio.workspace = true
 tracing.workspace = true
-
-[[bin]]
-name = "hoon"
-path = "src/main.rs"
