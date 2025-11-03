@@ -1,5 +1,5 @@
 manifest-version = "1"
-date = "2025-11-01"
+date = "2025-11-03"
 
 [pkg.hoon]
 version = "0.1.0"
@@ -7,6 +7,6 @@ components = ["core"]
 
 [pkg.hoon.target.aarch64-apple-darwin]
 available = true
-url = "https://github.com/sigilante/nockchain/releases/download/stable-build-a3d1508fdb4ca151bd3d4c3809b1d20725620e25/hoon-stable-0.1.0-aarch64-apple-darwin.tar.gz"
-hash_blake3 = "c0920a695aa800fd1c36c1e01d07d68743cffec4c538eeb78f9389793c83427b"
-hash_sha1 = "348711452237ff0d27ab6fd9d21521d9e8d337e4"
+url = "https://github.com/sigilante/nockchain/releases/download/stable-build-9e71fb71211fefe0f2dd5173d2ee83d6cbe73d85/hoon-stable-0.1.0-aarch64-apple-darwin.tar.gz"
+hash_blake3 = "535f0c1e23ca5bbd0dbe47b565beea3820c7a2e926424fac04f8a9dd84b4588c"
+hash_sha1 = "8c6b36d5e9cea2805a3b101059a9820ee4cef520"
