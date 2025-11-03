@@ -1,5 +1,5 @@
 manifest-version = "1"
-date = "2025-11-03"
+date = "2025-11-01"
 
 [pkg.hoonc]
 version = "0.2.0"
@@ -7,6 +7,6 @@ components = ["core"]
 
 [pkg.hoonc.target.aarch64-apple-darwin]
 available = true
-url = "https://github.com/sigilante/nockchain/releases/download/stable-build-29c0cc63a9e32daeaa3a6c9a6cba8d2edcf0fce7/hoonc-stable-0.2.0-aarch64-apple-darwin.tar.gz"
-hash_blake3 = "c16f51cfabfbec8740dc9d0d67df721624b46b0979df94b27a41242bb8adc840"
-hash_sha1 = "2ac3874284a2e53679859bda5ec49c7bfb0661cf"
+url = "https://github.com/sigilante/nockchain/releases/download/stable-build-a3d1508fdb4ca151bd3d4c3809b1d20725620e25/hoonc-stable-0.2.0-aarch64-apple-darwin.tar.gz"
+hash_blake3 = "41bf155d88a6d4a3b0e6a8eefc8d3d982393c26f5ee0c57a42cc2f7c48c0e9e0"
+hash_sha1 = "701a89f42e3539e164432593170b13a3df6eb2a3"
