@@ -7,6 +7,6 @@ components = ["core"]
 
 [pkg.nockup.target.x86_64-unknown-linux-gnu]
 available = true
-url = "https://github.com/sigilante/nockchain/releases/download/stable-build-c3b6e2ec4cf4302013f6e655d1487790b46c15a7/nockup-stable-latest-x86_64-unknown-linux-gnu.tar.gz"
-hash_blake3 = "37342bcde898db4ce795464d2d5a41ba289ff0ec01b559e6a3a29dbeec287682"
-hash_sha1 = "c2315760be60d09cbb44691a610030cea0c9a073"
+url = "https://github.com/sigilante/nockchain/releases/download/stable-build-76dfcb1bc85022b9f03d89769d87b1b6ace9a27d/nockup-stable-latest-x86_64-unknown-linux-gnu.tar.gz"
+hash_blake3 = "5003bf5282a0d9fb0d295abfe801d8540bdf0b03382fe81be1a4a72a7b471c99"
+hash_sha1 = "ff36cd7ceb2c8047b91420e5e297e1ea926a04c2"

@@ -17,44 +17,44 @@ components = ["core"]
 # From nockup-aarch64-apple-darwin-manifest.toml
 [pkg.nockup.target.aarch64-apple-darwin]
 available = true
-url = "https://github.com/sigilante/nockchain/releases/download/stable-build-c3b6e2ec4cf4302013f6e655d1487790b46c15a7/nockup-stable-latest-aarch64-apple-darwin.tar.gz"
-hash_blake3 = "0675e144fa2b7a86f8de9593f00a9edfe43fd979ddf143a552fe7e03062e8717"
-hash_sha1 = "565d87c34eac63de3fc955787040218e4355e581"
+url = "https://github.com/sigilante/nockchain/releases/download/stable-build-76dfcb1bc85022b9f03d89769d87b1b6ace9a27d/nockup-stable-latest-aarch64-apple-darwin.tar.gz"
+hash_blake3 = "d1dc6b332e731b2182a88156e8ddc1bbb12d5497ae2de119a46cc5c381ebac41"
+hash_sha1 = "38eac2b3d001d15f04adf91dd79a146a63957356"
 
 # From nockup-x86_64-unknown-linux-gnu-manifest.toml
 [pkg.nockup.target.x86_64-unknown-linux-gnu]
 available = true
-url = "https://github.com/sigilante/nockchain/releases/download/stable-build-c3b6e2ec4cf4302013f6e655d1487790b46c15a7/nockup-stable-latest-x86_64-unknown-linux-gnu.tar.gz"
-hash_blake3 = "37342bcde898db4ce795464d2d5a41ba289ff0ec01b559e6a3a29dbeec287682"
-hash_sha1 = "c2315760be60d09cbb44691a610030cea0c9a073"
+url = "https://github.com/sigilante/nockchain/releases/download/stable-build-76dfcb1bc85022b9f03d89769d87b1b6ace9a27d/nockup-stable-latest-x86_64-unknown-linux-gnu.tar.gz"
+hash_blake3 = "5003bf5282a0d9fb0d295abfe801d8540bdf0b03382fe81be1a4a72a7b471c99"
+hash_sha1 = "ff36cd7ceb2c8047b91420e5e297e1ea926a04c2"
 
 # hoonc binaries
 # From hoonc-aarch64-apple-darwin-manifest.toml
 [pkg.hoonc.target.aarch64-apple-darwin]
 available = true
-url = "https://github.com/sigilante/nockchain/releases/download/stable-build-c3b6e2ec4cf4302013f6e655d1487790b46c15a7/hoonc-stable-latest-aarch64-apple-darwin.tar.gz"
-hash_blake3 = "414bc87db23cf71e880c2f8331462fdf2de06a1a828de490073b5bcab1eb717c"
-hash_sha1 = "2fb56fdde01391ad8df2572ccfee8686da715e79"
+url = "https://github.com/sigilante/nockchain/releases/download/stable-build-76dfcb1bc85022b9f03d89769d87b1b6ace9a27d/hoonc-stable-latest-aarch64-apple-darwin.tar.gz"
+hash_blake3 = "aa88ac94c353b2c4ee1ac491bcd8bbecce0429553bc917be113996ce6810f2f0"
+hash_sha1 = "1f8aa2b5839ad306f4700869618f73f131e259f9"
 
 # From hoonc-x86_64-unknown-linux-gnu-manifest.toml
 [pkg.hoonc.target.x86_64-unknown-linux-gnu]
 available = true
-url = "https://github.com/sigilante/nockchain/releases/download/stable-build-c3b6e2ec4cf4302013f6e655d1487790b46c15a7/hoonc-stable-latest-x86_64-unknown-linux-gnu.tar.gz"
-hash_blake3 = "9effdf97982c69977a97e97cc37b1359bfd125b0936f666b0f89dbe9af9e4d1d"
-hash_sha1 = "f34cf600ac74b58eb82e5b91fe15fae75cd2438b"
+url = "https://github.com/sigilante/nockchain/releases/download/stable-build-76dfcb1bc85022b9f03d89769d87b1b6ace9a27d/hoonc-stable-latest-x86_64-unknown-linux-gnu.tar.gz"
+hash_blake3 = "e1907d493acd735ddbc28dd19fe8f626aa1b9b15c7c648c8b0c6205ada92bd23"
+hash_sha1 = "59600790a120aebd33d4a8d6a2eeb75d922a9697"
 
 # hoon binaries
 # From hoon-aarch64-apple-darwin-manifest.toml
 [pkg.hoon.target.aarch64-apple-darwin]
 available = true
-url = "https://github.com/sigilante/nockchain/releases/download/stable-build-c3b6e2ec4cf4302013f6e655d1487790b46c15a7/hoon-stable-latest-aarch64-apple-darwin.tar.gz"
-hash_blake3 = "6092d5dcd330b811b51ad98cedc041544fafecdafd3d0ee9bc207f32a942e917"
-hash_sha1 = "1983799e313d157e8b0777b2bc7119eeb39e3cdc"
+url = "https://github.com/sigilante/nockchain/releases/download/stable-build-76dfcb1bc85022b9f03d89769d87b1b6ace9a27d/hoon-stable-latest-aarch64-apple-darwin.tar.gz"
+hash_blake3 = "fe214022494d5911f528d354adbfdcfb65308a3fecd42c9bcbcf3f6d8a870db3"
+hash_sha1 = "ed49f1d11d23f0488456e88520e15847d96436cf"
 
 # From hoon-x86_64-unknown-linux-gnu-manifest.toml
 [pkg.hoon.target.x86_64-unknown-linux-gnu]
 available = true
-url = "https://github.com/sigilante/nockchain/releases/download/stable-build-c3b6e2ec4cf4302013f6e655d1487790b46c15a7/hoon-stable-latest-x86_64-unknown-linux-gnu.tar.gz"
-hash_blake3 = "23e8f1ea54526751c3042334cdbd46655b7103a92e00f71079ad7fc785254b61"
-hash_sha1 = "f68441e21d74fddc3ae83314f43f33eac3d6d7f8"
+url = "https://github.com/sigilante/nockchain/releases/download/stable-build-76dfcb1bc85022b9f03d89769d87b1b6ace9a27d/hoon-stable-latest-x86_64-unknown-linux-gnu.tar.gz"
+hash_blake3 = "c09c5ae1d6ba60c7e728e520ab6f025647a65896dc569411a253869c96c19368"
+hash_sha1 = "418bc1c425bf456e8b7eabdc0fb675eb5f7ec1b9"
 

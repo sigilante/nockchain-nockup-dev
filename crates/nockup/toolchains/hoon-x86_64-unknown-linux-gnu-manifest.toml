@@ -7,6 +7,6 @@ components = ["core"]
 
 [pkg.hoon.target.x86_64-unknown-linux-gnu]
 available = true
-url = "https://github.com/sigilante/nockchain/releases/download/stable-build-c3b6e2ec4cf4302013f6e655d1487790b46c15a7/hoon-stable-latest-x86_64-unknown-linux-gnu.tar.gz"
-hash_blake3 = "23e8f1ea54526751c3042334cdbd46655b7103a92e00f71079ad7fc785254b61"
-hash_sha1 = "f68441e21d74fddc3ae83314f43f33eac3d6d7f8"
+url = "https://github.com/sigilante/nockchain/releases/download/stable-build-76dfcb1bc85022b9f03d89769d87b1b6ace9a27d/hoon-stable-latest-x86_64-unknown-linux-gnu.tar.gz"
+hash_blake3 = "c09c5ae1d6ba60c7e728e520ab6f025647a65896dc569411a253869c96c19368"
+hash_sha1 = "418bc1c425bf456e8b7eabdc0fb675eb5f7ec1b9"

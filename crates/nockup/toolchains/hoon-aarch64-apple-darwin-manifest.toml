@@ -7,6 +7,6 @@ components = ["core"]
 
 [pkg.hoon.target.aarch64-apple-darwin]
 available = true
-url = "https://github.com/sigilante/nockchain/releases/download/stable-build-c3b6e2ec4cf4302013f6e655d1487790b46c15a7/hoon-stable-latest-aarch64-apple-darwin.tar.gz"
-hash_blake3 = "6092d5dcd330b811b51ad98cedc041544fafecdafd3d0ee9bc207f32a942e917"
-hash_sha1 = "1983799e313d157e8b0777b2bc7119eeb39e3cdc"
+url = "https://github.com/sigilante/nockchain/releases/download/stable-build-76dfcb1bc85022b9f03d89769d87b1b6ace9a27d/hoon-stable-latest-aarch64-apple-darwin.tar.gz"
+hash_blake3 = "fe214022494d5911f528d354adbfdcfb65308a3fecd42c9bcbcf3f6d8a870db3"
+hash_sha1 = "ed49f1d11d23f0488456e88520e15847d96436cf"
