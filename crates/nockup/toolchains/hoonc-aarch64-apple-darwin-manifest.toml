@@ -7,6 +7,6 @@ components = ["core"]
 
 [pkg.hoonc.target.aarch64-apple-darwin]
 available = true
-url = "https://github.com/sigilante/nockchain/releases/download/stable-build-9e71fb71211fefe0f2dd5173d2ee83d6cbe73d85/hoonc-stable-0.2.0-aarch64-apple-darwin.tar.gz"
-hash_blake3 = "b81e07b382342bff061dd947a8bcfe762992e8e23c0c52e784a284efad0baf4c"
-hash_sha1 = "427c3daadfc9422506df282412c49f34075ed9db"
+url = "https://github.com/sigilante/nockchain/releases/download/stable-build-29c0cc63a9e32daeaa3a6c9a6cba8d2edcf0fce7/hoonc-stable-0.2.0-aarch64-apple-darwin.tar.gz"
+hash_blake3 = "c16f51cfabfbec8740dc9d0d67df721624b46b0979df94b27a41242bb8adc840"
+hash_sha1 = "2ac3874284a2e53679859bda5ec49c7bfb0661cf"
