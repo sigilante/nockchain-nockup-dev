@@ -119,6 +119,8 @@ jobs:
           fi
 
       - name: Build hoon
+        env:
+          AWS_LC_SYS_NO_ASM: ${{ matrix.target == 'aarch64-unknown-linux-gnu' && '1' || '' }}
         run: |
           if [[ "${{ matrix.target }}" == "aarch64-unknown-linux-gnu" ]]; then
             cross build --release --bin hoon --manifest-path crates/hoon/Cargo.toml --locked --target ${{ matrix.target }}
@@ -128,6 +130,8 @@ jobs:
           file target/${{ matrix.target != 'x86_64-unknown-linux-gnu' && matrix.target != 'aarch64-apple-darwin' && matrix.target || 'release' }}/hoon || file target/release/hoon
 
       - name: Build hoonc
+        env:
+          AWS_LC_SYS_NO_ASM: ${{ matrix.target == 'aarch64-unknown-linux-gnu' && '1' || '' }}
         run: |
           if [[ "${{ matrix.target }}" == "aarch64-unknown-linux-gnu" ]]; then
             cross build --release --bin hoonc --manifest-path crates/hoonc/Cargo.toml --locked --target ${{ matrix.target }}
@@ -137,6 +141,8 @@ jobs:
           file target/${{ matrix.target != 'x86_64-unknown-linux-gnu' && matrix.target != 'aarch64-apple-darwin' && matrix.target || 'release' }}/hoonc || file target/release/hoonc
 
       - name: Build nockup
+        env:
+          AWS_LC_SYS_NO_ASM: ${{ matrix.target == 'aarch64-unknown-linux-gnu' && '1' || '' }}
         run: |
           if [[ "${{ matrix.target }}" == "aarch64-unknown-linux-gnu" ]]; then
             cross build --release --bin nockup --manifest-path crates/nockup/Cargo.toml --locked --target ${{ matrix.target }}
