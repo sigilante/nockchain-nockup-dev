@@ -15,6 +15,8 @@ jobs:
         include:
           - os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
+          - os: ubuntu-latest
+            target: aarch64-unknown-linux-gnu
           - os: macos-latest
             target: aarch64-apple-darwin
     permissions:
@@ -90,6 +92,15 @@ jobs:
 
       - name: Cache Rust dependencies
         uses: swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+
+      - name: Install cross-compilation tools
+        if: matrix.target == 'aarch64-unknown-linux-gnu'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
+          cargo install cross --git https://github.com/cross-rs/cross
 
       - name: Install required tools for manifest generation
         run: |
@@ -105,18 +116,30 @@ jobs:
 
       - name: Build hoon
         run: |
-          cargo build --release --bin hoon --manifest-path crates/hoon/Cargo.toml --locked
-          file target/release/hoon
+          if [[ "${{ matrix.target }}" == "aarch64-unknown-linux-gnu" ]]; then
+            cross build --release --bin hoon --manifest-path crates/hoon/Cargo.toml --locked --target ${{ matrix.target }}
+          else
+            cargo build --release --bin hoon --manifest-path crates/hoon/Cargo.toml --locked
+          fi
+          file target/${{ matrix.target != 'x86_64-unknown-linux-gnu' && matrix.target != 'aarch64-apple-darwin' && matrix.target || 'release' }}/hoon || file target/release/hoon
 
       - name: Build hoonc
         run: |
-          cargo build --release --bin hoonc --manifest-path crates/hoonc/Cargo.toml --locked
-          file target/release/hoonc
+          if [[ "${{ matrix.target }}" == "aarch64-unknown-linux-gnu" ]]; then
+            cross build --release --bin hoonc --manifest-path crates/hoonc/Cargo.toml --locked --target ${{ matrix.target }}
+          else
+            cargo build --release --bin hoonc --manifest-path crates/hoonc/Cargo.toml --locked
+          fi
+          file target/${{ matrix.target != 'x86_64-unknown-linux-gnu' && matrix.target != 'aarch64-apple-darwin' && matrix.target || 'release' }}/hoonc || file target/release/hoonc
 
       - name: Build nockup
         run: |
-          cargo build --release --bin nockup --manifest-path crates/nockup/Cargo.toml --locked
-          file target/release/nockup
+          if [[ "${{ matrix.target }}" == "aarch64-unknown-linux-gnu" ]]; then
+            cross build --release --bin nockup --manifest-path crates/nockup/Cargo.toml --locked --target ${{ matrix.target }}
+          else
+            cargo build --release --bin nockup --manifest-path crates/nockup/Cargo.toml --locked
+          fi
+          file target/${{ matrix.target != 'x86_64-unknown-linux-gnu' && matrix.target != 'aarch64-apple-darwin' && matrix.target || 'release' }}/nockup || file target/release/nockup
 
       - name: Set up GPG
         if: matrix.os == 'ubuntu-latest' && github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/nightly' || github.ref_type == 'tag')
@@ -147,24 +170,31 @@ jobs:
             exit 0
           fi
           
-          # Copy and make executable (using root target/release/)
-          if [ -f target/release/hoon ]; then
-            cp target/release/hoon dist/hoon
+          # Determine the correct binary path based on target
+          if [[ "${{ matrix.target }}" == "aarch64-unknown-linux-gnu" ]]; then
+            BINARY_DIR="target/${{ matrix.target }}/release"
+          else
+            BINARY_DIR="target/release"
+          fi
+          
+          # Copy and make executable
+          if [ -f "$BINARY_DIR/hoon" ]; then
+            cp "$BINARY_DIR/hoon" dist/hoon
             chmod +x dist/hoon
           else
-            echo "Skipping hoon copy: binary missing"
+            echo "Skipping hoon copy: binary missing at $BINARY_DIR/hoon"
           fi
-          if [ -f target/release/hoonc ]; then
-            cp target/release/hoonc dist/hoonc
+          if [ -f "$BINARY_DIR/hoonc" ]; then
+            cp "$BINARY_DIR/hoonc" dist/hoonc
             chmod +x dist/hoonc
           else
-            echo "Skipping hoonc copy: binary missing"
+            echo "Skipping hoonc copy: binary missing at $BINARY_DIR/hoonc"
           fi
-          if [ -f target/release/nockup ]; then
-            cp target/release/nockup dist/nockup
+          if [ -f "$BINARY_DIR/nockup" ]; then
+            cp "$BINARY_DIR/nockup" dist/nockup
             chmod +x dist/nockup
           else
-            echo "Skipping nockup copy: binary missing"
+            echo "Skipping nockup copy: binary missing at $BINARY_DIR/nockup"
           fi
           
           # Sign individual binaries if this is a release build
@@ -293,11 +323,11 @@ jobs:
           name: ${{ steps.channel.outputs.channel }} Build ${{ github.sha }}
           files: |
             dist/hoon-${{ steps.channel.outputs.channel }}-latest-${{ matrix.target }}.tar.gz
-            ${{ matrix.os == 'ubuntu-latest' && format('dist/hoon-{0}-latest-{2}.tar.gz.asc', steps.channel.outputs.channel, steps.cargo-versions.outputs.hoon_version, matrix.target) || '' }}
+            ${{ matrix.os == 'ubuntu-latest' && format('dist/hoon-{0}-latest-{1}.tar.gz.asc', steps.channel.outputs.channel, matrix.target) || '' }}
             dist/hoonc-${{ steps.channel.outputs.channel }}-latest-${{ matrix.target }}.tar.gz
-            ${{ matrix.os == 'ubuntu-latest' && format('dist/hoonc-{0}-latest-{2}.tar.gz.asc', steps.channel.outputs.channel, steps.cargo-versions.outputs.hoonc_version, matrix.target) || '' }}
+            ${{ matrix.os == 'ubuntu-latest' && format('dist/hoonc-{0}-latest-{1}.tar.gz.asc', steps.channel.outputs.channel, matrix.target) || '' }}
             dist/nockup-${{ steps.channel.outputs.channel }}-latest-${{ matrix.target }}.tar.gz
-            ${{ matrix.os == 'ubuntu-latest' && format('dist/nockup-{0}-latest-{2}.tar.gz.asc', steps.channel.outputs.channel, steps.cargo-versions.outputs.nockup_version, matrix.target) || '' }}
+            ${{ matrix.os == 'ubuntu-latest' && format('dist/nockup-{0}-latest-{1}.tar.gz.asc', steps.channel.outputs.channel, matrix.target) || '' }}
 
   collate-manifests:
     name: Collate Channel Manifests
