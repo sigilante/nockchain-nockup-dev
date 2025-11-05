@@ -144,7 +144,7 @@ impl NockchainAPIConfig {
     pub fn deploy_public(&self) -> bool {
         matches!(self, NockchainAPIConfig::EnablePublicServer(_))
     }
-    
+
     pub fn addr(&self) -> Option<std::net::SocketAddr> {
         match self {
             NockchainAPIConfig::EnablePublicServer(addr) => Some(*addr),
@@ -506,7 +506,9 @@ pub async fn init_with_kernel<J: Jammer + Send + 'static>(
     nockapp.add_io_driver(born_driver).await;
 
     if server_config.deploy_public() {
-        let addr = server_config.addr().expect("addr should be Some when deploy_public is true");
+        let addr = server_config
+            .addr()
+            .expect("addr should be Some when deploy_public is true");
         nockapp
             .add_io_driver(nockapp_grpc::public_nockchain::grpc_server_driver(addr))
             .await;
