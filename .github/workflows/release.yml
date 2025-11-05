@@ -15,6 +15,8 @@ jobs:
         include:
           - os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
+          - os: ubuntu-24.04-arm64
+            target: aarch64-unknown-linux-gnu
           - os: macos-latest
             target: aarch64-apple-darwin
     permissions:
@@ -90,16 +92,18 @@ jobs:
 
       - name: Cache Rust dependencies
         uses: swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
 
       - name: Install required tools for manifest generation
         run: |
           # Install blake3 hash tool for manifest generation
           cargo install b3sum
           # Install jq for JSON parsing
-          if [[ "${{ matrix.os }}" == "ubuntu-latest" ]]; then
+          if [[ "${{ runner.os }}" == "Linux" ]]; then
             sudo apt-get update
             sudo apt-get install -y jq
-          elif [[ "${{ matrix.os }}" == "macos-latest" ]]; then
+          elif [[ "${{ runner.os }}" == "macOS" ]]; then
             brew install jq
           fi
 
@@ -119,7 +123,7 @@ jobs:
           file target/release/nockup
 
       - name: Set up GPG
-        if: matrix.os == 'ubuntu-latest' && github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/nightly' || github.ref_type == 'tag')
+        if: runner.os == 'Linux' && github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/nightly' || github.ref_type == 'tag')
         run: |
           # Import GPG private key
           echo "${{ secrets.GPG_PRIVATE_KEY }}" | tr -d '\n' | base64 -d | gpg --batch --import
@@ -140,14 +144,14 @@ jobs:
           HOON_VERSION="${{ steps.cargo-versions.outputs.hoon_version }}"
           HOONC_VERSION="${{ steps.cargo-versions.outputs.hoonc_version }}"
           NOCKUP_VERSION="${{ steps.cargo-versions.outputs.nockup_version }}"
-          SHOULD_SIGN="${{ matrix.os == 'ubuntu-latest' && github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/nightly' || github.ref_type == 'tag') }}"
+          SHOULD_SIGN="${{ runner.os == 'Linux' && github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/nightly' || github.ref_type == 'tag') }}"
           
           if [[ "$CHANNEL" == "pr" ]]; then
             echo "Skipping packaging for PRs"
             exit 0
           fi
           
-          # Copy and make executable (using root target/release/)
+          # Copy and make executable
           if [ -f target/release/hoon ]; then
             cp target/release/hoon dist/hoon
             chmod +x dist/hoon
@@ -191,21 +195,21 @@ jobs:
             tar -czf dist/hoon-${CHANNEL}-latest-${{ matrix.target }}.tar.gz -C dist hoon
             # Sign the archive if this is a release build
             if [[ "$SHOULD_SIGN" == "true" ]]; then
-              gpg --batch --yes --pinentry-mode loopback --detach-sign --armor --default-key "${{ secrets.GPG_KEY_ID }}" dist/hoon-${CHANNEL}-latest-${{ matrix.target }}.tar.gz
+              echo "${{ secrets.GPG_PASSPHRASE }}" | gpg --batch --yes --passphrase-fd 0 --pinentry-mode loopback --detach-sign --armor --default-key "${{ secrets.GPG_KEY_ID }}" dist/hoon-${CHANNEL}-latest-${{ matrix.target }}.tar.gz
             fi
           fi
           if [ -f dist/hoonc ]; then
             tar -czf dist/hoonc-${CHANNEL}-latest-${{ matrix.target }}.tar.gz -C dist hoonc
             # Sign the archive if this is a release build
             if [[ "$SHOULD_SIGN" == "true" ]]; then
-              gpg --batch --yes --pinentry-mode loopback --detach-sign --armor --default-key "${{ secrets.GPG_KEY_ID }}" dist/hoonc-${CHANNEL}-latest-${{ matrix.target }}.tar.gz
+              echo "${{ secrets.GPG_PASSPHRASE }}" | gpg --batch --yes --passphrase-fd 0 --pinentry-mode loopback --detach-sign --armor --default-key "${{ secrets.GPG_KEY_ID }}" dist/hoonc-${CHANNEL}-latest-${{ matrix.target }}.tar.gz
             fi
           fi
           if [ -f dist/nockup ]; then
             tar -czf dist/nockup-${CHANNEL}-latest-${{ matrix.target }}.tar.gz -C dist nockup
             # Sign the archive if this is a release build
             if [[ "$SHOULD_SIGN" == "true" ]]; then
-              gpg --batch --yes --pinentry-mode loopback --detach-sign --armor --default-key "${{ secrets.GPG_KEY_ID }}" dist/nockup-${CHANNEL}-latest-${{ matrix.target }}.tar.gz
+              echo "${{ secrets.GPG_PASSPHRASE }}" | gpg --batch --yes --passphrase-fd 0 --pinentry-mode loopback --detach-sign --armor --default-key "${{ secrets.GPG_KEY_ID }}" dist/nockup-${CHANNEL}-latest-${{ matrix.target }}.tar.gz
             fi
           fi
           
@@ -286,18 +290,18 @@ jobs:
           retention-days: 7
 
       - name: Upload release assets
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/nightly' || github.ref_type == 'tag')  # Only on qualifying pushes/tags, not PRs
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/nightly' || github.ref_type == 'tag')
         uses: softprops/action-gh-release@v1
         with:
           tag_name: ${{ steps.channel.outputs.channel }}-build-${{ github.sha }}
           name: ${{ steps.channel.outputs.channel }} Build ${{ github.sha }}
           files: |
             dist/hoon-${{ steps.channel.outputs.channel }}-latest-${{ matrix.target }}.tar.gz
-            ${{ matrix.os == 'ubuntu-latest' && format('dist/hoon-{0}-latest-{2}.tar.gz.asc', steps.channel.outputs.channel, steps.cargo-versions.outputs.hoon_version, matrix.target) || '' }}
+            ${{ runner.os == 'Linux' && format('dist/hoon-{0}-latest-{1}.tar.gz.asc', steps.channel.outputs.channel, matrix.target) || '' }}
             dist/hoonc-${{ steps.channel.outputs.channel }}-latest-${{ matrix.target }}.tar.gz
-            ${{ matrix.os == 'ubuntu-latest' && format('dist/hoonc-{0}-latest-{2}.tar.gz.asc', steps.channel.outputs.channel, steps.cargo-versions.outputs.hoonc_version, matrix.target) || '' }}
+            ${{ runner.os == 'Linux' && format('dist/hoonc-{0}-latest-{1}.tar.gz.asc', steps.channel.outputs.channel, matrix.target) || '' }}
             dist/nockup-${{ steps.channel.outputs.channel }}-latest-${{ matrix.target }}.tar.gz
-            ${{ matrix.os == 'ubuntu-latest' && format('dist/nockup-{0}-latest-{2}.tar.gz.asc', steps.channel.outputs.channel, steps.cargo-versions.outputs.nockup_version, matrix.target) || '' }}
+            ${{ runner.os == 'Linux' && format('dist/nockup-{0}-latest-{1}.tar.gz.asc', steps.channel.outputs.channel, matrix.target) || '' }}
 
   collate-manifests:
     name: Collate Channel Manifests
