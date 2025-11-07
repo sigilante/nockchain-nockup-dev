@@ -398,6 +398,12 @@ pub fn is_valid_file_or_dir(entry: &DirEntry) -> bool {
                 || s.ends_with(".hoon")
                 || s.ends_with(".txt")
                 || s.ends_with(".jam")
+                || s.ends_with(".html")
+                || s.ends_with(".css")
+                || s.ends_with(".js")
+                || s.ends_with(".jpg")
+                || s.ends_with(".png")
+                || s.ends_with(".gif")
         })
         .unwrap_or(false);
 
