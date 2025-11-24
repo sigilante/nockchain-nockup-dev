@@ -127,6 +127,9 @@ jobs:
           fi
 
       - name: Build hoon
+        env:
+          OPENSSL_STATIC: "1"
+          OPENSSL_NO_VENDOR: "0"
         run: |
           if [[ "${{ matrix.use_zigbuild }}" == "true" ]]; then
             cargo zigbuild --release --bin hoon --manifest-path crates/hoon/Cargo.toml --locked --target ${{ matrix.target }}
@@ -137,6 +140,9 @@ jobs:
           fi
 
       - name: Build hoonc
+        env:
+          OPENSSL_STATIC: "1"
+          OPENSSL_NO_VENDOR: "0"
         run: |
           if [[ "${{ matrix.use_zigbuild }}" == "true" ]]; then
             cargo zigbuild --release --bin hoonc --manifest-path crates/hoonc/Cargo.toml --locked --target ${{ matrix.target }}
@@ -147,6 +153,9 @@ jobs:
           fi
 
       - name: Build nockup
+        env:
+          OPENSSL_STATIC: "1"
+          OPENSSL_NO_VENDOR: "0"
         run: |
           if [[ "${{ matrix.use_zigbuild }}" == "true" ]]; then
             cargo zigbuild --release --bin nockup --manifest-path crates/nockup/Cargo.toml --locked --target ${{ matrix.target }}
