@@ -106,6 +106,9 @@ jobs:
           # Install cargo-zigbuild
           cargo install --locked cargo-zigbuild
 
+          # Add target
+          rustup target add ${{ matrix.target }}
+
       - name: Cache Rust dependencies
         uses: swatinem/rust-cache@v2
         with:
