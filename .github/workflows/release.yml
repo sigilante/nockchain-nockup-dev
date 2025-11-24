@@ -168,7 +168,7 @@ jobs:
           AR: ${{ matrix.use_zigbuild && 'zig ar' || '' }}
         run: |
           if [[ "${{ matrix.use_zigbuild }}" == "true" ]]; then
-            cargo zigbuild --release --bin nockup --manifest-path crates/nockup/Cargo.toml --target ${{ matrix.target }} --features openssl-sys/vendored
+            cargo zigbuild --release --bin nockup --manifest-path crates/nockup/Cargo.toml --target ${{ matrix.target }} --features vendored-openssl
             file target/${{ matrix.target }}/release/nockup
           else
             cargo build --release --bin nockup --manifest-path crates/nockup/Cargo.toml --locked
