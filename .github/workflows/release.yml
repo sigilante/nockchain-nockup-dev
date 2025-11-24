@@ -138,7 +138,6 @@ jobs:
           CC: ${{ matrix.use_zigbuild && 'zig cc -target aarch64-linux-gnu' || '' }}
           CXX: ${{ matrix.use_zigbuild && 'zig c++ -target aarch64-linux-gnu' || '' }}
           AR: ${{ matrix.use_zigbuild && 'zig ar' || '' }}
-          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: ${{ matrix.use_zigbuild && 'zig cc -target aarch64-linux-gnu' || '' }}
         run: |
           if [[ "${{ matrix.use_zigbuild }}" == "true" ]]; then
             cargo zigbuild --release --bin hoon --manifest-path crates/hoon/Cargo.toml --locked --target ${{ matrix.target }}
@@ -153,7 +152,6 @@ jobs:
           CC: ${{ matrix.use_zigbuild && 'zig cc -target aarch64-linux-gnu' || '' }}
           CXX: ${{ matrix.use_zigbuild && 'zig c++ -target aarch64-linux-gnu' || '' }}
           AR: ${{ matrix.use_zigbuild && 'zig ar' || '' }}
-          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: ${{ matrix.use_zigbuild && 'zig cc -target aarch64-linux-gnu' || '' }}
         run: |
           if [[ "${{ matrix.use_zigbuild }}" == "true" ]]; then
             cargo zigbuild --release --bin hoonc --manifest-path crates/hoonc/Cargo.toml --locked --target ${{ matrix.target }}
@@ -168,7 +166,6 @@ jobs:
           CC: ${{ matrix.use_zigbuild && 'zig cc -target aarch64-linux-gnu' || '' }}
           CXX: ${{ matrix.use_zigbuild && 'zig c++ -target aarch64-linux-gnu' || '' }}
           AR: ${{ matrix.use_zigbuild && 'zig ar' || '' }}
-          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: ${{ matrix.use_zigbuild && 'zig cc -target aarch64-linux-gnu' || '' }}
         run: |
           if [[ "${{ matrix.use_zigbuild }}" == "true" ]]; then
             cargo zigbuild --release --bin nockup --manifest-path crates/nockup/Cargo.toml --locked --target ${{ matrix.target }}
