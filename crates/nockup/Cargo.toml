@@ -43,7 +43,7 @@ handlebars = "4.5"
 chrono = { version = "0.4", features = ["serde"] }
 
 # Process execution utilities
-which = "4.0"
+which = "8.0"
 
 # Terminal output formatting
 colored = "2.0"
